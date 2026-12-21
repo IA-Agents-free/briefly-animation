@@ -38,6 +38,17 @@ npm install
 npm run start:quiz
 ```
 
+### Démarrer le bot 20 minutes depuis GitHub Actions
+
+Pour simplement connecter le bot temporairement, sans hébergeur Node :
+
+1. Dans le dépôt GitHub, ouvrez **Settings → Secrets and variables → Actions → New repository secret**.
+2. Nommez le secret `DISCORD_BOT_TOKEN` et collez le token du bot Discord dans sa valeur. N’ajoutez pas la clé OpenAI : cette action ne génère pas de questions.
+3. Ouvrez **Actions → Connecter le bot Discord → Run workflow → Run workflow**.
+4. Consultez le journal de l’étape **Connecter le bot pendant 20 minutes**. Le bot se déconnecte automatiquement à la fin.
+
+Cette action montre le bot en ligne pendant environ 20 minutes, mais ne traite aucune commande, inscription ou interaction et ne démarre pas l’API du quiz. Pour le quiz complet, le backend Node doit rester hébergé séparément ; les secrets Actions ne sont pas accessibles au site GitHub Pages.
+
 Ouvrez `http://localhost:8000/animation.html`. À la première visite, entrez le code de bootstrap à usage unique affiché dans le terminal au démarrage, le token du bot Discord, une clé API OpenAI et un mot de passe admin d’au moins 12 caractères. Gardez les journaux de démarrage privés : le code de bootstrap autorise la première configuration. Le panel liste les serveurs, salons texte et rôles accessibles au bot. Choisissez un salon pour les inscriptions, les règles, le lien du quiz et le podium, puis le rôle à donner aux joueurs. Vérifiez le nom du serveur dans le panneau avant d’enregistrer la configuration.
 
 Le compte bot doit être invité sur le serveur avec les permissions **Voir les salons**, **Envoyer des messages**, **Lire l’historique des messages**, **Intégrer des liens** et **Gérer les rôles**. Placez le rôle du bot au-dessus du rôle quiz dans la hiérarchie Discord. Aucun intent privilégié n’est nécessaire. Activez aussi les messages privés entre membres et le bot pour la remise des codes ; les joueurs qui bloquent leurs MP seront signalés dans le panel après le lancement.
