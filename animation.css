@@ -40,6 +40,14 @@ h1 em { color: var(--coral); font-style: normal; }
 .service-note p { margin: 1px 0 0; font-size: 12px; line-height: 1.65; }
 .service-note strong { color: var(--navy); }
 .panel-card { margin: 0 0 18px; padding: 30px; border: 1px solid #14213d12; border-radius: 22px; background: #fff; box-shadow: 0 20px 55px #14213d0c; }
+.bot-control-card { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 14px 22px; margin: 0 0 18px; padding: 21px 24px; border: 1px solid #d5e4d9; border-radius: 20px; background: linear-gradient(110deg, #f1fbf4, #fff 70%); box-shadow: 0 16px 40px #14213d09; }
+.bot-control-copy { display: flex; align-items: flex-start; gap: 14px; }
+.bot-control-dot { width: 11px; height: 11px; flex: 0 0 11px; margin-top: 5px; border-radius: 50%; background: #21a366; box-shadow: 0 0 0 5px #21a36620; }
+.bot-control-copy .step-tag { margin-bottom: 5px; }
+.bot-control-copy h2 { margin: 0; font-size: 17px; letter-spacing: -.3px; }
+.bot-control-copy p:last-child { margin: 5px 0 0; color: #647087; font-size: 11px; line-height: 1.5; }
+.bot-connect-button { min-width: 180px; }
+.bot-control-card .notice { grid-column: 1 / -1; margin: -4px 0 0 25px; }
 .card-heading { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 22px; }
 .card-heading h2, .quiz-player-heading h2 { margin: 0; font-size: 24px; letter-spacing: -.7px; }
 .step-tag { margin: 0 0 7px; color: var(--coral); font-size: 9px; font-weight: 850; letter-spacing: 1.6px; }
@@ -123,6 +131,9 @@ h1 em { color: var(--coral); font-style: normal; }
   .service-note { padding: 13px; }
   .service-note p { font-size: 11px; }
   .panel-card { padding: 20px; border-radius: 17px; }
+  .bot-control-card { grid-template-columns: 1fr; padding: 18px; border-radius: 17px; }
+  .bot-connect-button { width: 100%; }
+  .bot-control-card .notice { margin-left: 0; }
   .form-grid { grid-template-columns: 1fr; }
   .form-grid label { grid-column: 1 / -1; }
   .card-heading h2, .quiz-player-heading h2 { font-size: 21px; }

@@ -91,20 +91,42 @@ async function refreshOverview() {
 }
 
 async function initialLoad() {
-  const status = await api("/api/status");
+  let status = await api("/api/status");
   const connectionState = $("#connection-state");
-  connectionState.textContent = status.botConnected
-    ? "Bot en ligne"
-    : status.configured ? "Bot hors ligne" : "Configuration requise";
-  connectionState.dataset.state = status.botConnected ? "online" : status.configured ? "offline" : "setup";
+  const setBotStatus = (botConnected, configured = status.configured) => {
+    connectionState.textContent = botConnected
+      ? "Bot en ligne"
+      : configured ? "Bot hors ligne" : "Configuration requise";
+    connectionState.dataset.state = botConnected ? "online" : configured ? "offline" : "setup";
+    $("#wake-bot-button").disabled = botConnected;
+    $("#wake-bot-button").textContent = botConnected ? "Bot connecté · 20 min" : "Connecter le bot ↗";
+  };
+  setBotStatus(status.botConnected);
   if (!status.configured) {
     setupCard.hidden = false;
     $("#setup-title").textContent = "Connecter vos services";
+    if (status.discordSecretAvailable) {
+      document.querySelector('[name="discordToken"]').placeholder = "Secret serveur détecté — laisser vide";
+    }
+    if (status.aiSecretAvailable) {
+      document.querySelector('[name="aiApiKey"]').placeholder = "Secret serveur détecté — laisser vide";
+    }
     return;
   }
   if (!status.loggedIn) {
     loginCard.hidden = false;
     return;
+  }
+  if (!status.botConnected) {
+    message($("#bot-notice"), "Réveil du bot Discord…");
+    try {
+      await api("/api/admin/bot/wake", { method: "POST", body: "{}" });
+      status = { ...status, botConnected: true };
+      message($("#bot-notice"), "Bot connecté pour 20 minutes.", "success");
+    } catch (error) {
+      message($("#bot-notice"), error.message, "error");
+    }
+    setBotStatus(status.botConnected);
   }
   showWorkspace();
   try {
@@ -114,7 +136,11 @@ async function initialLoad() {
   }
   const baseUrl = $("#config-form").elements.baseUrl;
   baseUrl.value = savedConfig?.baseUrl || new URL(".", window.location.href).href.replace(/\/$/, "");
-  await loadGuilds(savedConfig?.guildId || "");
+  try {
+    await loadGuilds(savedConfig?.guildId || "");
+  } catch (error) {
+    message($("#config-notice"), error.message, "error");
+  }
   if (savedConfig?.guildId) {
     for (const key of ["registration", "rules", "quiz", "podium"]) {
       const select = document.querySelector(`[name="${key}"]`);
@@ -195,6 +221,27 @@ $("#logout-button").addEventListener("click", async () => {
   adminToken = "";
   sessionStorage.removeItem(adminTokenKey);
   window.location.reload();
+});
+
+$("#wake-bot-button").addEventListener("click", async (event) => {
+  const button = event.currentTarget;
+  button.disabled = true;
+  message($("#bot-notice"), "Connexion au bot Discord…");
+  try {
+    await api("/api/admin/bot/wake", { method: "POST", body: "{}" });
+    $("#connection-state").textContent = "Bot en ligne";
+    $("#connection-state").dataset.state = "online";
+    button.textContent = "Bot connecté · 20 min";
+    message($("#bot-notice"), "Le bot est en ligne pour 20 minutes.", "success");
+    await loadGuilds(savedConfig?.guildId || "");
+    await refreshOverview();
+  } catch (error) {
+    button.disabled = false;
+    $("#connection-state").textContent = "Bot hors ligne";
+    $("#connection-state").dataset.state = "offline";
+    button.textContent = "Connecter le bot ↗";
+    message($("#bot-notice"), error.message, "error");
+  }
 });
 
 document.querySelectorAll("[data-action]").forEach((button) => {

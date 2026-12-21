@@ -10,7 +10,7 @@ Le site, le panneau admin, le bot Discord et l’API du quiz doivent fonctionner
 4. Attendez la fin du déploiement. Dans **Logs**, repérez la ligne `Code de première configuration (à garder privé)`. Gardez ce code secret; il ne sert qu’une fois.
 5. Ouvrez l’URL `https://…onrender.com` fournie par Render. La racine ouvre directement la configuration Briefly ANIMATION.
 
-Le dépôt préconfigure `HOST`, `NODE_ENV`, `QUIZ_DATA_DIR` et Node 22. Render fournit le port et le HTTPS. Aucun secret GitHub Actions ni variable `QUIZ_API_URL` n’est requis. Le site et l’API ont la même origine et le bot reste connecté tant que le service Render est actif.
+Le dépôt préconfigure `HOST`, `NODE_ENV`, `QUIZ_DATA_DIR` et Node 22. Render fournit le port et le HTTPS. Aucun secret GitHub Actions ni variable `QUIZ_API_URL` n’est requis. Le site et l’API ont la même origine. Le bot se connecte au démarrage du service; à l’ouverture du panel, Briefly le réveille s’il est hors ligne. Chaque connexion est automatiquement limitée à 20 minutes.
 
 ## Créer et inviter le bot Discord
 
@@ -50,4 +50,4 @@ Les joueurs ouvrent le lien reçu en MP, saisissent leur code et répondent au Q
 
 Je ne peux pas créer un compte Render/Discord/Google à ta place, accepter leurs conditions de service, choisir un forfait payant ni voir tes secrets privés. Les seules actions requises sont donc : autoriser le dépôt et déployer dans Render, fournir le token du bot dans le formulaire initial, fournir ta clé Google AI Studio et sélectionner les salons/rôles. N’envoie jamais ces secrets dans le chat.
 
-Le service dépend d’un processus Node actif et d’un disque persistant pour garder la configuration et les scores. Si le service ou le disque est suspendu/supprimé, le bot et le quiz ne fonctionneront plus.
+Le service dépend d’un processus Node actif et d’un disque persistant pour garder la configuration et les scores. Si le service ou le disque est suspendu/supprimé, le bot et le quiz ne fonctionneront plus. Le bot est prévu pour une session de 20 minutes; s’il se déconnecte, ouvre le panel et reconnecte-le.

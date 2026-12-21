@@ -28,7 +28,7 @@
 
       <aside class="service-note">
         <span class="service-note-icon" aria-hidden="true">↗</span>
-        <p><strong>Le bot se connecte automatiquement</strong> quand le service Briefly démarre et reste en ligne tant que le service tourne. Ouvrir cette page ne peut pas réveiller un bot hébergé uniquement sur GitHub Pages.</p>
+        <p><strong>Le bot se connecte automatiquement</strong> quand le service démarre. À l’ouverture du panel, Briefly le réveille s’il est hors ligne; chaque connexion reste active 20 minutes. Il faut que le service Briefly soit déjà déployé.</p>
       </aside>
 
       <section class="panel-card" id="setup-card" hidden>
@@ -42,12 +42,12 @@
             <small>Ce code unique protège l’installation initiale. Il est affiché au démarrage du serveur et ne peut servir qu’une seule fois.</small>
           </label>
           <label class="wide">Token du bot Discord
-            <input name="discordToken" type="password" autocomplete="off" required minlength="20" placeholder="Token du bot — gardé uniquement sur ce serveur">
-            <small>Créez un bot dans le <a href="https://discord.com/developers/applications" target="_blank" rel="noreferrer">portail développeur Discord</a>. Ne partagez jamais son token.</small>
+            <input name="discordToken" type="password" autocomplete="off" placeholder="Laisser vide si DISCORD_BOT_TOKEN est déjà configuré">
+            <small>Tu peux coller le token ici ou le définir côté serveur comme secret <code>DISCORD_BOT_TOKEN</code>. Ne le partage jamais.</small>
           </label>
           <label class="wide">Clé API Google AI Studio
-            <input name="aiApiKey" type="password" autocomplete="off" required minlength="20" placeholder="Clé créée dans Google AI Studio">
-            <small>Créez une clé dans <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer">Google AI Studio</a>. Elle est utilisée côté serveur avec Gemini et Google Search.</small>
+            <input name="aiApiKey" type="password" autocomplete="off" placeholder="Laisser vide si GOOGLE_AI_API_KEY est déjà configuré">
+            <small>Tu peux coller une clé créée dans <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer">Google AI Studio</a> ou la définir côté serveur comme secret <code>GOOGLE_AI_API_KEY</code>.</small>
           </label>
           <label class="wide">Mot de passe du panel admin
             <input name="adminPassword" type="password" autocomplete="new-password" required minlength="12" placeholder="12 caractères minimum">
@@ -67,6 +67,19 @@
       </section>
 
       <div id="admin-workspace" hidden>
+        <section class="bot-control-card" aria-labelledby="bot-control-title">
+          <div class="bot-control-copy">
+            <span class="bot-control-dot" aria-hidden="true"></span>
+            <div>
+              <p class="step-tag">CONNEXION DISCORD</p>
+              <h2 id="bot-control-title">Bot en ligne pendant 20 minutes</h2>
+              <p>À l’ouverture du panel, Briefly le réveille automatiquement. La connexion dure 20 minutes; reconnecte-le avec ce bouton si nécessaire.</p>
+            </div>
+          </div>
+          <button class="action-button bot-connect-button" id="wake-bot-button" type="button">Connecter le bot <span aria-hidden="true">↗</span></button>
+          <p class="notice" role="status" id="bot-notice"></p>
+        </section>
+
         <section class="panel-card">
           <div class="card-heading">
             <div><p class="step-tag">CONFIGURATION</p><h2>Votre serveur Discord</h2></div>

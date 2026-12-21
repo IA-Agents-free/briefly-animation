@@ -37,6 +37,8 @@ let settings = null;
 let quiz = null;
 let discord = null;
 let bootstrapCode = null;
+let botDisconnectTimer = null;
+const botConnectionDurationMs = 20 * 60 * 1000;
 
 async function readJson(file) {
   try {
@@ -78,6 +80,31 @@ async function loadDiscord(token) {
   } finally {
     clearTimeout(timeout);
   }
+}
+
+function scheduleBotDisconnect(client) {
+  clearTimeout(botDisconnectTimer);
+  botDisconnectTimer = setTimeout(() => {
+    if (discord !== client) return;
+    discord = null;
+    client.destroy();
+    console.log("Bot Discord déconnecté après 20 minutes.");
+  }, botConnectionDurationMs);
+}
+
+async function connectConfiguredBot() {
+  if (!secrets) throw Object.assign(new Error("Configurez d’abord le bot dans le panneau."), { status: 409 });
+  if (discord?.isReady()) {
+    scheduleBotDisconnect(discord);
+    return discord;
+  }
+  const token = secrets.discordToken || process.env.DISCORD_BOT_TOKEN;
+  if (!token) throw Object.assign(new Error("Le secret DISCORD_BOT_TOKEN n’est pas configuré."), { status: 503 });
+  const client = await loadDiscord(token);
+  discord = client;
+  attachDiscordHandlers(client);
+  scheduleBotDisconnect(client);
+  return client;
 }
 
 function isAdmin(request) {
@@ -297,7 +324,8 @@ async function saveConfiguration(body) {
 
 async function generateQuestions() {
   const date = yesterdayInParis();
-  if (secrets.aiProvider === "google") {
+  const googleApiKey = secrets.aiApiKey || process.env.GOOGLE_AI_API_KEY;
+  if (secrets.aiProvider === "google" || googleApiKey) {
     const response = await fetch(
       "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
       {
@@ -305,7 +333,7 @@ async function generateQuestions() {
         signal: AbortSignal.timeout(90_000),
         headers: {
           "Content-Type": "application/json",
-          "x-goog-api-key": secrets.aiApiKey,
+          "x-goog-api-key": googleApiKey,
         },
         body: JSON.stringify({
           systemInstruction: {
@@ -416,6 +444,8 @@ function statusPayload() {
   return {
     configured: Boolean(secrets),
     botConnected: Boolean(discord?.isReady()),
+    discordSecretAvailable: Boolean(secrets?.discordToken || process.env.DISCORD_BOT_TOKEN),
+    aiSecretAvailable: Boolean(secrets?.aiApiKey || process.env.GOOGLE_AI_API_KEY),
     loggedIn: false,
     phase: quiz?.phase || "idle",
     players: quiz?.players.size || 0,
@@ -443,24 +473,30 @@ async function handleApi(request, response, url) {
       if (submittedCode.length !== expectedCode.length || !timingSafeEqual(submittedCode, expectedCode)) {
         throw Object.assign(new Error("Code de première configuration invalide. Consultez le terminal du serveur."), { status: 403 });
       }
+      const discordToken = typeof body.discordToken === "string" && body.discordToken
+        ? body.discordToken
+        : process.env.DISCORD_BOT_TOKEN;
+      const aiApiKey = typeof body.aiApiKey === "string" && body.aiApiKey
+        ? body.aiApiKey
+        : process.env.GOOGLE_AI_API_KEY;
       if (
-        typeof body.discordToken !== "string"
-        || body.discordToken.length < 20
-        || typeof body.aiApiKey !== "string"
-        || body.aiApiKey.length < 20
+        typeof discordToken !== "string"
+        || discordToken.length < 20
+        || typeof aiApiKey !== "string"
+        || aiApiKey.length < 20
         || typeof body.adminPassword !== "string"
         || body.adminPassword.length < 12
       ) {
         throw Object.assign(new Error("Renseignez un token Discord, une clé API et un mot de passe admin de 12 caractères minimum."), { status: 400 });
       }
-      const newDiscord = await loadDiscord(body.discordToken).catch((error) => {
+      const newDiscord = await loadDiscord(discordToken).catch((error) => {
         throw Object.assign(new Error(`Connexion Discord impossible : ${error.message}`), { status: 400 });
       });
       const passwordSalt = randomBytes(16).toString("hex");
       const passwordHash = (await scrypt(body.adminPassword, passwordSalt, 64)).toString("hex");
       const newSecrets = {
-        discordToken: body.discordToken,
-        aiApiKey: body.aiApiKey,
+        discordToken: body.discordToken || "",
+        aiApiKey: body.aiApiKey || "",
         aiProvider: "google",
         passwordSalt,
         passwordHash,
@@ -473,6 +509,7 @@ async function handleApi(request, response, url) {
       }
       discord = newDiscord;
       attachDiscordHandlers(discord);
+      scheduleBotDisconnect(discord);
       secrets = newSecrets;
       bootstrapCode = null;
       const token = makeSessionToken();
@@ -497,6 +534,16 @@ async function handleApi(request, response, url) {
       return true;
     }
     if (pathname.startsWith("/api/admin/")) requireAdmin(request);
+    if (method === "POST" && pathname === "/api/admin/bot/wake") {
+      const client = await connectConfiguredBot();
+      sendJson(response, 200, {
+        ok: true,
+        botConnected: client.isReady(),
+        botTag: client.user?.tag || "",
+        expiresAt: Date.now() + botConnectionDurationMs,
+      });
+      return true;
+    }
     if (method === "GET" && pathname === "/api/admin/guilds") {
       if (!discord?.isReady()) throw Object.assign(new Error("Bot Discord déconnecté."), { status: 503 });
       sendJson(response, 200, { guilds: [...discord.guilds.cache.values()].map(({ id, name }) => ({ id, name })) });
@@ -739,8 +786,11 @@ secrets = await readJson(secretsPath);
 settings = await readJson(settingsPath);
 quiz = restoreQuiz(await readJson(statePath));
 if (!secrets) bootstrapCode = randomBytes(24).toString("base64url");
-if (secrets) discord = await loadDiscord(secrets.discordToken);
-if (discord) attachDiscordHandlers(discord);
+if (secrets) {
+  discord = await loadDiscord(secrets.discordToken || process.env.DISCORD_BOT_TOKEN);
+  attachDiscordHandlers(discord);
+  scheduleBotDisconnect(discord);
+}
 
 const server = createServer(async (request, response) => {
   const url = new URL(request.url, `http://${request.headers.host || "localhost"}`);
