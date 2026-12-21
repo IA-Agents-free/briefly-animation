@@ -415,6 +415,7 @@ function restoreQuiz(value) {
 function statusPayload() {
   return {
     configured: Boolean(secrets),
+    botConnected: Boolean(discord?.isReady()),
     loggedIn: false,
     phase: quiz?.phase || "idle",
     players: quiz?.players.size || 0,

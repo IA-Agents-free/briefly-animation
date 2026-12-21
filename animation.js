@@ -92,7 +92,11 @@ async function refreshOverview() {
 
 async function initialLoad() {
   const status = await api("/api/status");
-  $("#connection-state").textContent = status.configured ? "Bot configuré" : "Configuration requise";
+  const connectionState = $("#connection-state");
+  connectionState.textContent = status.botConnected
+    ? "Bot en ligne"
+    : status.configured ? "Bot hors ligne" : "Configuration requise";
+  connectionState.dataset.state = status.botConnected ? "online" : status.configured ? "offline" : "setup";
   if (!status.configured) {
     setupCard.hidden = false;
     $("#setup-title").textContent = "Connecter vos services";
