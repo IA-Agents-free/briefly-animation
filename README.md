@@ -169,8 +169,8 @@ Pour une liste détaillée à cocher, avec les écrans exacts, les valeurs à sa
 1. Dans **Settings → Secrets and variables → Actions → Variables**, ajoutez la variable de dépôt `QUIZ_API_URL`, par exemple `https://briefly-api.example.com` (origine HTTPS uniquement, sans chemin). Ce n’est pas un secret ; c’est l’adresse publique de l’API.
 2. Dans **Settings → Pages → Build and deployment**, choisissez **GitHub Actions** comme source.
 3. Dans les variables d’environnement de l’hébergeur Node, ajoutez `WEB_ORIGINS=https://ia-agents-free.github.io`, `HOST=0.0.0.0`, `NODE_ENV=production`, `QUIZ_DATA_DIR=<chemin du disque persistant>` et le `PORT` requis par l’hébergeur. `WEB_ORIGINS` est une origine seule, sans chemin de dépôt. Si vous configurez un domaine personnalisé pour Pages, utilisez son origine à la place.
-4. Utilisez la branche **`claudeinfinity67-eng-briefly-animation-quiz`** (la branche où se trouve cette version Briefly), puis vérifiez l’exécution **Publish GitHub Pages**. L’adresse du panel sera `https://ia-agents-free.github.io/-SUPER-REFREE-/animation.html` et celle du quiz sera `https://ia-agents-free.github.io/-SUPER-REFREE-/quiz.html`.
-5. Ouvrez le panel publié. Dans la première configuration, utilisez le code imprimé dans les journaux de démarrage du serveur Node, le token du bot, la clé OpenAI, puis choisissez les salons et le rôle. Dans « Adresse publique du site du quiz », gardez l’URL Pages `https://ia-agents-free.github.io/-SUPER-REFREE-` (sans slash final). Après l’installation initiale, gardez le mot de passe admin ; les secrets restent sur le disque du backend.
+4. Utilisez la branche **`main`**, puis vérifiez l’exécution **Publish GitHub Pages**. L’adresse du panel sera `https://ia-agents-free.github.io/briefly-animation/animation.html` et celle du quiz sera `https://ia-agents-free.github.io/briefly-animation/quiz.html`.
+5. Ouvrez le panel publié. Dans la première configuration, utilisez le code imprimé dans les journaux de démarrage du serveur Node, le token du bot, la clé OpenAI, puis choisissez les salons et le rôle. Dans « Adresse publique du site du quiz », saisissez `https://ia-agents-free.github.io/briefly-animation` (sans slash final). Après l’installation initiale, gardez le mot de passe admin ; les secrets restent sur le disque du backend.
 
 Le build Pages échoue volontairement avec un message clair si `QUIZ_API_URL` n’est pas configurée. Le workflow publie aussi l’API URL dans `animation-config.js` généré dans l’artefact : cette valeur est publique et ne doit contenir aucune clé. Vérifiez que le disque persistant de l’hébergeur reste monté après les redéploiements.
 
@@ -188,7 +188,7 @@ git push origin briefly-v1.2.3
 
 ## Dépôt GitHub
 
-Cette branche du fork `IA-Agents-free/-SUPER-REFREE-` contient uniquement le projet Briefly (site, app mobile et quiz). La racine du dépôt correspond au site publié. L’APK Android reste hébergé dans la Release v1.2.2 de `claudeinfinity67-eng/briefly`.
+Le dépôt `IA-Agents-free/briefly-animation` contient uniquement le projet Briefly (site, app mobile et quiz). La racine du dépôt correspond au site publié. L’APK Android reste hébergé dans la Release v1.2.2 de `claudeinfinity67-eng/briefly`.
 
 ## À fournir avant une vraie publication
 

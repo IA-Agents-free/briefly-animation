@@ -3,7 +3,7 @@ name: Publish GitHub Pages
 on:
   push:
     branches:
-      - claudeinfinity67-eng-briefly-animation-quiz
+      - main
     paths:
       - "assets/**"
       - "*.html"

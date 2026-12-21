@@ -17,7 +17,7 @@ Le projet a **deux parties** :
 - [ ] Un compte Discord Developer Portal pour créer l’application du bot.
 - [ ] Une clé API OpenAI autorisée à utiliser le modèle `gpt-4.1-mini`, la recherche Web et la facturation API.
 - [ ] Un hébergeur Node.js (Node 20 ou plus récent), avec **disque persistant**, qui fournit une URL HTTPS publique.
-- [ ] L’accès au fork `IA-Agents-free/-SUPER-REFREE-`.
+- [ ] L’accès au dépôt `IA-Agents-free/briefly-animation`.
 
 Le fournisseur d’hébergement du backend n’est pas encore choisi ni configuré. Choisissez un service qui garde les fichiers d’un volume persistant entre deux redémarrages et déploiements. Ne choisissez pas une offre « serverless » ou un disque temporaire pour cette version du serveur.
 
@@ -76,7 +76,7 @@ Dans le dépôt GitHub :
 
 3. Ouvrez **Settings → Pages → Build and deployment**.
 4. Choisissez **GitHub Actions** comme source.
-5. Publiez depuis la branche **`claudeinfinity67-eng-briefly-animation-quiz`** (la version qui contient Briefly seul), puis ouvrez **Actions → Publish GitHub Pages**. Vérifiez que ses étapes de build et de déploiement sont vertes.
+5. Publiez depuis la branche **`main`**, puis ouvrez **Actions → Publish GitHub Pages**. Vérifiez que ses étapes de build et de déploiement sont vertes.
 
 Le workflow publie le site Briefly directement à la racine Pages. Il injecte `QUIZ_API_URL` dans le fichier de configuration construit ; cette adresse est publique et **ne doit donc contenir aucun secret**.
 
@@ -85,7 +85,7 @@ Le workflow publie le site Briefly directement à la racine Pages. Il injecte `Q
 Ouvrez :
 
 ```text
-https://ia-agents-free.github.io/-SUPER-REFREE-/animation.html
+https://ia-agents-free.github.io/briefly-animation/animation.html
 ```
 
 Au premier écran, saisissez :
@@ -98,7 +98,7 @@ Au premier écran, saisissez :
 Ensuite, sélectionnez le serveur Discord, puis les quatre salons (inscriptions, règles, lien du quiz, podium) et le rôle à donner aux joueurs. Pour **Adresse publique du site du quiz**, saisissez :
 
 ```text
-https://ia-agents-free.github.io/-SUPER-REFREE-
+https://ia-agents-free.github.io/briefly-animation
 ```
 
 Ne mettez pas de slash final. Enregistrez, puis gardez le mot de passe admin en lieu sûr. Les connexions ultérieures se font avec ce mot de passe.
