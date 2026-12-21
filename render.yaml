@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: briefly-animation
+    runtime: node
+    plan: starter
+    buildCommand: npm ci
+    startCommand: npm run start:quiz
+    healthCheckPath: /api/status
+    disk:
+      name: briefly-animation-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: QUIZ_DATA_DIR
+        value: /var/data

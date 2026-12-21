@@ -297,6 +297,40 @@ async function saveConfiguration(body) {
 
 async function generateQuestions() {
   const date = yesterdayInParis();
+  if (secrets.aiProvider === "google") {
+    const response = await fetch(
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+      {
+        method: "POST",
+        signal: AbortSignal.timeout(90_000),
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": secrets.aiApiKey,
+        },
+        body: JSON.stringify({
+          systemInstruction: {
+            parts: [{
+              text: "Tu crées des quiz d'actualité factuels en français. Recherche sur le Web des événements réels, vérifiables et importants. N'invente jamais une actualité. Les questions doivent être autonomes, neutres et répondre à une seule bonne réponse. Privilégie la politique, l'international, l'économie, la société, les sciences et le sport.",
+            }],
+          },
+          contents: [{
+            role: "user",
+            parts: [{
+              text: `Génère exactement 5 questions à choix multiples sur l'actualité du ${date} (veille en Europe/Paris). Utilise Google Search pour vérifier les faits avec des sources d'actualité publiées ce jour-là. Quatre réponses concises par question, une seule correcte. Réponds uniquement en JSON valide, sans bloc Markdown, avec cette structure exacte : {"questions":[{"question":"...","choices":["...","...","...","..."],"answer_index":0}]}.`,
+            }],
+          }],
+          tools: [{ google_search: {} }],
+          generationConfig: { temperature: 0.2 },
+        }),
+      },
+    );
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.error?.message || `Google AI Studio a répondu avec le statut ${response.status}.`);
+    }
+    return parseGeneratedQuestions(data);
+  }
+
   const response = await fetch("https://api.openai.com/v1/responses", {
     method: "POST",
     signal: AbortSignal.timeout(90_000),
@@ -423,7 +457,13 @@ async function handleApi(request, response, url) {
       });
       const passwordSalt = randomBytes(16).toString("hex");
       const passwordHash = (await scrypt(body.adminPassword, passwordSalt, 64)).toString("hex");
-      const newSecrets = { discordToken: body.discordToken, aiApiKey: body.aiApiKey, passwordSalt, passwordHash };
+      const newSecrets = {
+        discordToken: body.discordToken,
+        aiApiKey: body.aiApiKey,
+        aiProvider: "google",
+        passwordSalt,
+        passwordHash,
+      };
       try {
         await writePrivateJson(secretsPath, newSecrets);
       } catch (error) {

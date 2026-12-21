@@ -23,7 +23,9 @@ export function yesterdayInParis(now = new Date()) {
 export function parseGeneratedQuestions(response) {
   const text = response?.output
     ?.flatMap((item) => item.content || [])
-    .find((item) => item.type === "output_text")?.text;
+    .find((item) => item.type === "output_text")?.text
+    || response?.candidates?.[0]?.content?.parts
+      ?.find((part) => typeof part.text === "string")?.text;
   if (!text) throw new Error("La réponse de l’IA ne contient pas de questions.");
 
   let parsed;

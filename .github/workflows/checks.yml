@@ -28,7 +28,7 @@ jobs:
           node-version: 22
       - name: Tester la logique des téléchargements
         run: npm test
-      - name: Vérifier la génération du site Pages
+      - name: Vérifier la construction des pages statiques
         env:
           QUIZ_API_URL: https://quiz-api.example.com
         run: |

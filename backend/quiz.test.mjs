@@ -44,6 +44,15 @@ test("parses generated questions and hides answer keys from players", () => {
   assert.deepEqual(Object.keys(publicQuestions(questions)[0]), ["id", "question", "choices"]);
 });
 
+test("parses Google AI Studio Gemini responses", () => {
+  const response = {
+    candidates: [{
+      content: { parts: [{ text: JSON.stringify(generatedQuestions) }] },
+    }],
+  };
+  assert.equal(parseGeneratedQuestions(response).length, 5);
+});
+
 test("rejects malformed or out-of-range AI output", () => {
   assert.throws(() => parseGeneratedQuestions({}), /ne contient pas de questions/);
   assert.throws(() => parseGeneratedQuestions(responseFor({ questions: [] })), /exactement 5/);

@@ -21,7 +21,7 @@ Briefly est un projet multiplateforme composé d’une application Expo pour And
 ├── backend/                 Serveur privé Briefly ANIMATION et quiz
 │   ├── quiz-server.mjs       API, bot Discord, panel admin et stockage
 │   └── quiz.mjs              Génération des codes et validation des scores
-├── scripts/                 Construction du site GitHub Pages
+├── scripts/                 Vérification/construction des pages statiques
 └── package.json             Commandes racine
 ```
 
@@ -31,40 +31,29 @@ Le spécimen fourni est une image, pas une police installable : le projet utilis
 
 ## Briefly ANIMATION — quiz d’actualité Discord
 
-Le quiz est un service Node séparé du site statique Briefly : il fournit l’API et le bot Discord. GitHub Pages publie le site, le panel, la page joueur et le podium à la racine ; le navigateur appelle l’API hébergée séparément. Pour le lancer localement :
+Le site, le panel, l’API et le bot tournent dans le même service Node. Le chemin `/` ouvre directement la configuration ou le panel du quiz. Pour une première mise en ligne, utilisez le bouton Render du [guide pas à pas](docs/MISE-EN-LIGNE-BRIEFLY-ANIMATION.md) ; GitHub Pages ne peut pas exécuter le bot ni l’API. Pour le lancer localement :
 
 ```sh
 npm install
 npm run start:quiz
 ```
 
-### Démarrer le bot 20 minutes depuis GitHub Actions
-
-Pour simplement connecter le bot temporairement, sans hébergeur Node :
-
-1. Dans le dépôt GitHub, ouvrez **Settings → Secrets and variables → Actions → New repository secret**.
-2. Nommez le secret `DISCORD_BOT_TOKEN` et collez le token du bot Discord dans sa valeur. N’ajoutez pas la clé OpenAI : cette action ne génère pas de questions.
-3. Ouvrez **Actions → Connecter le bot Discord → Run workflow → Run workflow**.
-4. Consultez le journal de l’étape **Connecter le bot pendant 20 minutes**. Le bot se déconnecte automatiquement à la fin.
-
-Cette action montre le bot en ligne pendant environ 20 minutes, mais ne traite aucune commande, inscription ou interaction et ne démarre pas l’API du quiz. Pour le quiz complet, le backend Node doit rester hébergé séparément ; les secrets Actions ne sont pas accessibles au site GitHub Pages.
-
-Ouvrez `http://localhost:8000/animation.html`. À la première visite, entrez le code de bootstrap à usage unique affiché dans le terminal au démarrage, le token du bot Discord, une clé API OpenAI et un mot de passe admin d’au moins 12 caractères. Gardez les journaux de démarrage privés : le code de bootstrap autorise la première configuration. Le panel liste les serveurs, salons texte et rôles accessibles au bot. Choisissez un salon pour les inscriptions, les règles, le lien du quiz et le podium, puis le rôle à donner aux joueurs. Vérifiez le nom du serveur dans le panneau avant d’enregistrer la configuration.
+À la première visite, entrez le code de première configuration affiché dans les logs du service, le token Discord, la clé Google AI Studio et un mot de passe admin d’au moins 12 caractères. Gardez les logs privés : le code permet la configuration initiale une seule fois. Le panel liste les serveurs, salons texte et rôles accessibles au bot. Choisissez les salons des inscriptions, des règles, du lien du quiz et du podium, puis le rôle à donner aux joueurs.
 
 Le compte bot doit être invité sur le serveur avec les permissions **Voir les salons**, **Envoyer des messages**, **Lire l’historique des messages**, **Intégrer des liens** et **Gérer les rôles**. Placez le rôle du bot au-dessus du rôle quiz dans la hiérarchie Discord. Aucun intent privilégié n’est nécessaire. Activez aussi les messages privés entre membres et le bot pour la remise des codes ; les joueurs qui bloquent leurs MP seront signalés dans le panel après le lancement.
 
-Parcours admin : ouvrez les inscriptions, fermez-les (le bouton du message Discord est désactivé), lancez le quiz, puis terminez-le pour publier le podium. Le lancement génère cinq questions en français sur l’actualité de la veille en heure de Paris via l’API OpenAI Responses et son outil de recherche Web. La clé doit être autorisée à utiliser le modèle `gpt-4.1-mini`, l’outil `web_search` et la facturation API correspondante. Le navigateur ne reçoit jamais les réponses correctes : elles sont conservées sur le serveur et le score est calculé à la soumission.
+Parcours admin : ouvrez les inscriptions, fermez-les (le bouton du message Discord est désactivé), lancez le quiz, puis terminez-le pour publier le podium. Le lancement génère cinq questions en français sur l’actualité de la veille en heure de Paris via Gemini et Google Search grounding. Créez une clé API dans Google AI Studio et activez la facturation/les quotas nécessaires à votre compte. Le navigateur ne reçoit jamais les réponses correctes : elles sont conservées sur le serveur et le score est calculé à la soumission.
 
-GitHub Pages sert les fichiers statiques, mais pas le bot, l’API ni les secrets. Déployez le serveur Node sur un hôte séparé accessible en HTTPS, derrière un proxy TLS, avec `HOST=0.0.0.0`, `NODE_ENV=production`, `WEB_ORIGINS=https://ia-agents-free.github.io`, et le port `PORT` fourni par cet hôte. Montez un disque persistant et définissez `QUIZ_DATA_DIR` sur son chemin. Gardez le processus et ses données sur ce même hôte ; plusieurs instances en parallèle ne sont pas prises en charge. Le serveur requiert Node.js 20 ou ultérieur. N’exposez jamais le port Node en HTTP public sans HTTPS.
+Déployez le service Node unique avec HTTPS et un disque persistant. Le modèle Render du dépôt configure `HOST=0.0.0.0`, `NODE_ENV=production` et `QUIZ_DATA_DIR=/var/data`; Render fournit `PORT`. Gardez le processus et ses données sur le même hôte ; plusieurs instances en parallèle ne sont pas prises en charge. Le serveur requiert Node.js 20 ou ultérieur. N’exposez jamais le port Node en HTTP public sans HTTPS.
 
-Les secrets saisis dans le formulaire initial sont stockés côté serveur dans `QUIZ_DATA_DIR/secrets.json` (droits de fichier `0600`) ; les réglages et l’état du quiz y sont également enregistrés avec des droits privés. Le dossier de données est exclu de Git. Ne mettez pas le token Discord ni la clé OpenAI dans GitHub Pages, un fichier du dépôt, un artefact Pages, une variable Actions ou du JavaScript. Les pages Pages contiennent seulement l’URL publique de l’API. Les sessions admin expirent après huit heures et les tentatives de connexion sont limitées. Les résultats restent sur le serveur pour assurer le podium ; définissez une durée de conservation et supprimez `quiz-state.json` lorsque ces résultats ne sont plus nécessaires.
+Les secrets saisis dans le formulaire initial sont stockés côté serveur dans `QUIZ_DATA_DIR/secrets.json` (droits de fichier `0600`) ; les réglages et l’état du quiz y sont également enregistrés avec des droits privés. Le dossier de données est exclu de Git. Ne mets jamais le token Discord ni la clé Google AI Studio dans un fichier du dépôt, un artefact public, une variable Actions ou du JavaScript. Les sessions admin expirent après huit heures et les tentatives de connexion sont limitées. Les résultats restent sur le serveur pour assurer le podium ; définis une durée de conservation et supprime `quiz-state.json` lorsque ces résultats ne sont plus nécessaires.
 
-Le service dépend d’un bot et d’une application API OpenAI créés par l’administrateur. GitHub Pages ne peut pas exécuter ce backend. Les appels API cross-origin sont limités à `WEB_ORIGINS`; les sessions admin utilisent un jeton temporaire gardé dans le stockage de session du navigateur.
+Le service dépend d’un bot Discord créé par l’administrateur. Le site et l’API sont servis sur la même origine ; les sessions admin utilisent un jeton temporaire gardé dans le stockage de session du navigateur.
 
 ## Prérequis
 
 - Node.js 20 LTS ou ultérieur et npm (recommandé : Node 20 pour EAS, Node 22 pour le site).
-- Python 3 pour le serveur local du site.
+- Python 3 pour le serveur local du site statique.
 - Un téléphone Android/iOS ou un émulateur pour exécuter l’app avec Expo Go.
 - Pour les builds cloud : un compte Expo/EAS et une connexion réseau.
 - Pour un build Android local : Android Studio, Android SDK et JDK compatibles avec Expo.
@@ -171,19 +160,11 @@ Remplacez les deux exemples par des URLs HTTPS réelles. Une URL absente ou inva
 
 Pour remplacer les visuels, conservez leurs noms ou mettez à jour les références dans `assets/` et `mobile/assets/`. L’image de police (`assets/briefly-font-specimen.png`) reste un document de référence uniquement.
 
-## GitHub Pages et Release Android
+## Déploiement et Release Android
 
-Le workflow `.github/workflows/pages.yml` publie Briefly à la racine du site Pages. Après avoir déployé le serveur API HTTPS, configurez le dépôt comme suit :
+Le fichier `render.yaml` déploie ensemble le panel, le site, l’API et le bot Discord. [Déployer Briefly sur Render](https://render.com/deploy?repo=https://github.com/IA-Agents-free/briefly-animation). GitHub Pages ne peut pas héberger le backend.
 
-Pour une liste détaillée à cocher, avec les écrans exacts, les valeurs à saisir et un essai de bout en bout, suivez le [guide de mise en ligne Briefly ANIMATION](docs/MISE-EN-LIGNE-BRIEFLY-ANIMATION.md).
-
-1. Dans **Settings → Secrets and variables → Actions → Variables**, ajoutez la variable de dépôt `QUIZ_API_URL`, par exemple `https://briefly-api.example.com` (origine HTTPS uniquement, sans chemin). Ce n’est pas un secret ; c’est l’adresse publique de l’API.
-2. Dans **Settings → Pages → Build and deployment**, choisissez **GitHub Actions** comme source.
-3. Dans les variables d’environnement de l’hébergeur Node, ajoutez `WEB_ORIGINS=https://ia-agents-free.github.io`, `HOST=0.0.0.0`, `NODE_ENV=production`, `QUIZ_DATA_DIR=<chemin du disque persistant>` et le `PORT` requis par l’hébergeur. `WEB_ORIGINS` est une origine seule, sans chemin de dépôt. Si vous configurez un domaine personnalisé pour Pages, utilisez son origine à la place.
-4. Utilisez la branche **`main`**, puis vérifiez l’exécution **Publish GitHub Pages**. L’adresse du panel sera `https://ia-agents-free.github.io/briefly-animation/animation.html` et celle du quiz sera `https://ia-agents-free.github.io/briefly-animation/quiz.html`.
-5. Ouvrez le panel publié. Dans la première configuration, utilisez le code imprimé dans les journaux de démarrage du serveur Node, le token du bot, la clé OpenAI, puis choisissez les salons et le rôle. Dans « Adresse publique du site du quiz », saisissez `https://ia-agents-free.github.io/briefly-animation` (sans slash final). Après l’installation initiale, gardez le mot de passe admin ; les secrets restent sur le disque du backend.
-
-Le build Pages échoue volontairement avec un message clair si `QUIZ_API_URL` n’est pas configurée. Le workflow publie aussi l’API URL dans `animation-config.js` généré dans l’artefact : cette valeur est publique et ne doit contenir aucune clé. Vérifiez que le disque persistant de l’hébergeur reste monté après les redéploiements.
+Pour la mise en ligne et la configuration initiale, suivez le [guide de déploiement en un service](docs/MISE-EN-LIGNE-BRIEFLY-ANIMATION.md). Les tokens ne vont pas dans GitHub Actions : ils sont saisis dans le formulaire HTTPS et conservés sur le disque privé du service.
 
 Les workflows se trouvent dans `.github/workflows/` :
 
@@ -199,14 +180,14 @@ git push origin briefly-v1.2.3
 
 ## Dépôt GitHub
 
-Le dépôt `IA-Agents-free/briefly-animation` contient uniquement le projet Briefly (site, app mobile et quiz). La racine du dépôt correspond au site publié. L’APK Android reste hébergé dans la Release v1.2.2 de `claudeinfinity67-eng/briefly`.
+Le dépôt `IA-Agents-free/briefly-animation` contient uniquement le projet Briefly (site, app mobile et quiz). En production, la racine du service Render ouvre le panel admin; le site marketing reste accessible à `/index.html`. L’APK Android reste hébergé dans la Release v1.2.2 de `claudeinfinity67-eng/briefly`.
 
 ## À fournir avant une vraie publication
 
 1. Une URL TestFlight/App Store réelle pour activer le téléchargement iOS.
 2. Le compte/projet Expo EAS et ses identifiants, pour construire l’APK v1.2.3 avec la nouvelle catégorie.
 3. Le compte Apple Developer, la signature/provisionnement et App Store Connect pour iOS.
-4. Le secret Actions `EXPO_TOKEN`, puis l’activation GitHub Pages si vous souhaitez publier l’application mobile.
+4. Le secret Actions `EXPO_TOKEN` pour les builds mobiles.
 5. Si nécessaire, un fichier de police `.ttf`/`.otf` licencié pour correspondre précisément au spécimen.
 
 Un APK n’est pas inclus dans le dépôt : sa génération via EAS nécessite un compte Expo authentifié et un projet EAS configuré. Après `eas build:configure`, lancez `eas build --platform android --profile preview`. Pour une publication iOS, le compte Apple Developer, la signature/provisionnement et App Store Connect restent obligatoires.
